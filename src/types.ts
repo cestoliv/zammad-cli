@@ -135,23 +135,18 @@ export interface CreateArticleParams {
 export interface CreateTicketParams {
 	title: string;
 	group: string;
-	customer: string;
+	/** A user id, or `guess:<email>` to find or create the customer by email. */
+	customer_id: number | string;
 	state?: string;
 	article: {
 		subject?: string;
 		body: string;
-		type?: "note" | "email" | "phone" | "web";
+		type?: "note" | "email";
 		sender?: "Agent" | "Customer" | "System";
 		internal?: boolean;
 		content_type?: "text/plain" | "text/html";
+		to?: string;
 	};
-}
-
-export interface CreateUserParams {
-	email: string;
-	firstname: string;
-	lastname: string;
-	roles: string[];
 }
 
 export interface UpdateTicketParams {

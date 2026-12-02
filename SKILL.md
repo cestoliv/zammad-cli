@@ -82,26 +82,28 @@ zammad tickets search 'title:"Onboarding*" AND (state.name:open OR state.name:ne
 ### Create a ticket
 
 ```bash
+# Email the customer: the first article is an outbound email
 zammad tickets create \
-  -t "[Exercise Request] Toe To Bar" \
+  --title "[Exercise Request] Toe To Bar" \
   -c customer@example.com \
-  "Bonjour, pouvez-vous ajouter l'exercice Toe To Bar ?"
+  -t email \
+  $'Bonjour,\nNous avons bien reçu votre demande.'
 
-# Override defaults
-zammad tickets create -t "T" -c customer@example.com -g Support -s open --type note --sender Agent -i "Internal draft"
+# Internal note: nothing is sent to the customer
+zammad tickets create --title "T" -c customer@example.com -i "Lost in-app request, recreated by hand"
 
-# Customer email unknown to Zammad: create the customer first
-zammad tickets create -t "T" -c newcustomer@example.com --create-customer --customer-name "Pascal Squale" "Message"
+# Override defaults, and print the ticket as JSON
+zammad tickets create --title "T" -c customer@example.com -g Support -s new --subject "S" --json "Message"
 ```
 
-Defaults match what the in-app support form produces: group `Users`, state
-`new`, article type `web`, sender `Customer`, publicly visible. The group name
-is not validated client-side, so a wrong `-g` returns a Zammad API error.
-An unknown customer email fails with a hint to pass `--create-customer` and
-`--customer-name`.
+Defaults: group `Users`, state `open`, article type `note`, sender `Agent`,
+publicly visible. `-t` accepts `note` or `email`, and `-i` cannot be combined
+with `-t email`. The customer is created when the email is unknown to Zammad.
+Newlines in the message become `<br>`, the same as in `reply`. The command
+prints the ticket number and ID, or the full ticket with `--json`. The group
+name is not validated client-side, so a wrong `-g` returns a Zammad API error.
 
-Zammad's own trigger sends an auto-acknowledgement email to the customer, the
-same as for a form submission. The customer learns a ticket exists in their
+Zammad's own triggers can email the customer when a ticket opens in their
 name, so confirm the address before you run this.
 
 ### View ticket details
