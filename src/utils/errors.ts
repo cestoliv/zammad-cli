@@ -25,15 +25,6 @@ export class ConfigError extends Error {
 	}
 }
 
-/** Zammad answers 422 with this detail when a ticket names an unknown customer. */
-export function isCustomerLookupError(error: unknown): boolean {
-	return (
-		error instanceof ZammadApiError &&
-		error.status === 422 &&
-		error.detail.includes("No lookup value found for 'customer'")
-	);
-}
-
 export function handleError(error: unknown, hint?: string): never {
 	if (error instanceof ZammadApiError) {
 		if (error.status === 401) {
