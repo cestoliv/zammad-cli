@@ -78,8 +78,9 @@ export interface ZammadAttachment {
 	filename: string;
 	size: string;
 	preferences: {
-		"Content-Type": string;
-		"Mime-Type": string;
+		// Zammad sends only "Mime-Type" on article attachments; "Content-Type" is legacy.
+		"Content-Type"?: string;
+		"Mime-Type"?: string;
 		"Content-ID"?: string;
 		"Content-Disposition"?: string;
 	};

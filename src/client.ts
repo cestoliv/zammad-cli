@@ -19,15 +19,14 @@ export class ZammadClient {
 		this.token = config.token;
 	}
 
-	private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
-		const url = `${this.baseUrl}${path}`;
+	private async send(path: string, options: RequestInit = {}): Promise<Response> {
 		const headers: Record<string, string> = {
 			Authorization: `Token token=${this.token}`,
 			"Content-Type": "application/json",
 			...((options.headers as Record<string, string>) ?? {}),
 		};
 
-		const response = await fetch(url, { ...options, headers });
+		const response = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
 
 		if (!response.ok) {
 			const body = await response.text();
@@ -41,6 +40,11 @@ export class ZammadClient {
 			throw new ZammadApiError(response.status, message, path);
 		}
 
+		return response;
+	}
+
+	private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+		const response = await this.send(path, options);
 		return response.json() as Promise<T>;
 	}
 
@@ -106,6 +110,17 @@ export class ZammadClient {
 				...params,
 			}),
 		});
+	}
+
+	async downloadAttachment(
+		ticketId: number,
+		articleId: number,
+		attachmentId: number,
+	): Promise<ArrayBuffer> {
+		const response = await this.send(
+			`/api/v1/ticket_attachment/${ticketId}/${articleId}/${attachmentId}`,
+		);
+		return response.arrayBuffer();
 	}
 
 	// ── Users & States ───────────────────────────────────────
