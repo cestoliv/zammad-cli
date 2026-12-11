@@ -35,7 +35,8 @@ Environment variables take precedence over stored config.
 | `zammad tickets create` | Create a ticket for a customer (`--title`, `-c`, `-t email`, `-i`) |
 | `zammad tickets list` | List tickets (`-s open`, `-p 2`, `-n 10`) |
 | `zammad tickets search <query>` | Search with Elasticsearch syntax |
-| `zammad tickets show <id>` | Show ticket details and conversation |
+| `zammad tickets show <id>` | Show ticket details and conversation, with each article's attachments |
+| `zammad tickets attachment <ticket> <article> <attachment> -o <path>` | Download an attachment to a file |
 | `zammad tickets reply <id> [msg]` | Reply to a ticket |
 | `zammad tickets close <id>` | Close a ticket |
 | `zammad open` | Shortcut: list open tickets |
@@ -88,6 +89,18 @@ The `--to` recipient is auto-filled from the ticket's customer. Override with `-
 
 ```bash
 zammad tickets reply 42 "Waiting on infra team" -i
+```
+
+**Download an attachment:**
+
+`tickets show` lists each article's attachments as `[<id>] <filename>  <size>  <MIME type>`.
+To save one, pass the ticket ID, the article ID and the attachment ID:
+
+```bash
+zammad tickets show 189
+#   Attachments:
+#     [496] 1000018079.png  232 KB  image/png   (under article #614)
+zammad tickets attachment 189 614 496 -o /tmp/shot.png
 ```
 
 ## Development

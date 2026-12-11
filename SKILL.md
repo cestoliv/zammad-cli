@@ -113,6 +113,26 @@ zammad tickets show 42             # ticket info + full conversation
 zammad tickets show 42 --no-articles  # ticket info only
 ```
 
+Each article lists its attachments after the body, one per line: attachment
+ID, filename, size and MIME type.
+
+```text
+Attachments:
+  [496] 1000018079.png  232 KB  image/png
+```
+
+### Download an attachment
+
+To read an attachment, download it with the ticket ID, the article ID and the
+attachment ID that `tickets show` prints. `-o` is required.
+
+```bash
+zammad tickets attachment 189 614 496 -o /tmp/shot.png
+```
+
+The command prints the path and the number of bytes it wrote. Open the file
+to read it, for example a screenshot the customer sent.
+
 ### Reply to a ticket
 
 ```bash
@@ -176,5 +196,6 @@ zammad tickets search 'customer.email:user@example.com'
 ## Output format
 
 - `tickets list` and `tickets search` return a table with columns: ID, Number, Title, State, Priority, Customer, Updated.
-- `tickets show` returns full ticket metadata followed by the conversation thread.
+- `tickets show` returns full ticket metadata followed by the conversation thread, with an `Attachments:` block under each article that has attachments.
+- `tickets attachment` writes the file and prints its path and byte count.
 - All commands exit with code 1 on error and print a colored error message to stderr.

@@ -1,6 +1,6 @@
 import Table from "cli-table3";
 import pc from "picocolors";
-import type { ZammadArticle, ZammadTicket } from "./types.ts";
+import type { ZammadArticle, ZammadAttachment, ZammadTicket } from "./types.ts";
 
 const STATE_COLORS: Record<string, (s: string) => string> = {
 	new: pc.cyan,
@@ -70,12 +70,28 @@ export function formatArticle(article: ZammadArticle): string {
 	const type = article.type ?? "note";
 	const body = stripHtml(article.body).trim();
 
-	return [
+	const lines = [
 		`${pc.bold(`#${article.id}`)} ${pc.dim(type)} from ${pc.cyan(from)}${internal}`,
 		`${pc.dim(date)}`,
 		"",
 		body,
-	].join("\n");
+	];
+	if (article.attachments?.length) {
+		lines.push("", pc.bold("Attachments:"), ...article.attachments.map(formatAttachment));
+	}
+	return lines.join("\n");
+}
+
+function formatAttachment(a: ZammadAttachment): string {
+	const mime = a.preferences?.["Mime-Type"] ?? a.preferences?.["Content-Type"] ?? "unknown";
+	return `  [${a.id}] ${a.filename}  ${formatSize(Number(a.size))}  ${pc.dim(mime)}`;
+}
+
+function formatSize(bytes: number): string {
+	if (!Number.isFinite(bytes)) return "? B";
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function stripHtml(html: string): string {

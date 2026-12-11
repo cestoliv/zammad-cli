@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { ZammadClient } from "../src/client.ts";
 import type { ZammadConfig } from "../src/types.ts";
+import { ZammadApiError } from "../src/utils/errors.ts";
 
 const testConfig: ZammadConfig = {
 	url: "https://zammad.example.com",
@@ -107,6 +108,31 @@ describe("ZammadClient", () => {
 			expect(callOptions.method).toBe("PUT");
 			const parsedBody = JSON.parse(callOptions.body as string);
 			expect(parsedBody.state).toBe("closed");
+		});
+	});
+
+	describe("downloadAttachment", () => {
+		it("should GET the attachment URL with the token and return the bytes", async () => {
+			const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+			fetchSpy.mockResolvedValueOnce(new Response(bytes, { status: 200 }));
+
+			const client = new ZammadClient(testConfig);
+			const result = await client.downloadAttachment(189, 614, 496);
+
+			const callUrl = fetchSpy.mock.calls[0][0] as string;
+			expect(callUrl).toBe("https://zammad.example.com/api/v1/ticket_attachment/189/614/496");
+			const headers = (fetchSpy.mock.calls[0][1] as RequestInit).headers as Record<string, string>;
+			expect(headers.Authorization).toBe("Token token=test-token-123");
+			expect(new Uint8Array(result)).toEqual(bytes);
+		});
+
+		it("should throw ZammadApiError on 404", async () => {
+			fetchSpy.mockResolvedValueOnce(
+				new Response(JSON.stringify({ error: "Not Found" }), { status: 404 }),
+			);
+
+			const client = new ZammadClient(testConfig);
+			await expect(client.downloadAttachment(189, 614, 999)).rejects.toBeInstanceOf(ZammadApiError);
 		});
 	});
 

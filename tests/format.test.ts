@@ -147,4 +147,30 @@ describe("formatArticle", () => {
 		const output = formatArticle(makeArticle({ body: "&amp; &lt; &gt; &quot; &#39;" }));
 		expect(output).toContain("& < > \" '");
 	});
+
+	it("should list attachments with id, filename, size and MIME type", () => {
+		// Attachment 496 of article 614 on ticket 189, as Zammad returns it.
+		const output = formatArticle(
+			makeArticle({
+				id: 614,
+				attachments: [
+					{
+						id: 496,
+						filename: "1000018079.png",
+						size: "237435",
+						preferences: { "Mime-Type": "image/png" },
+					},
+				],
+			}),
+		);
+		expect(output).toContain("Attachments:");
+		expect(output).toContain("[496] 1000018079.png");
+		expect(output).toContain("232 KB");
+		expect(output).toContain("image/png");
+	});
+
+	it("should print no Attachments line when there is none", () => {
+		const output = formatArticle(makeArticle({ attachments: [] }));
+		expect(output).not.toContain("Attachments:");
+	});
 });

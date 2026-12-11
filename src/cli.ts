@@ -2,6 +2,7 @@
 
 import { Command } from "commander";
 import pkg from "../package.json" with { type: "json" };
+import { registerAttachmentCommand } from "./commands/attachment.ts";
 import { registerAuthCommands } from "./commands/auth.ts";
 import { registerCloseCommand } from "./commands/close.ts";
 import { registerCreateCommand } from "./commands/create.ts";
@@ -26,6 +27,7 @@ registerCreateCommand(tickets);
 registerListCommand(tickets);
 registerSearchCommand(tickets);
 registerShowCommand(tickets);
+registerAttachmentCommand(tickets);
 registerReplyCommand(tickets);
 registerCloseCommand(tickets);
 
